@@ -13,5 +13,17 @@ const MAX_FINDING = 120;
 
 const RULES = [
     ["secert", /(?:api[_-]?key|secret|password|passwd|token)\s*['"][^'"]{6,}['"]/i, "Hardcoded seceret"],
-    ["eval",]
-]
+    ["eval", /\b(?:eval|new\s+Function)\s*\(/, "Dynamic code excution"],
+    ["exec", /\b(?:exce|execSync|spawn|os\.system|subprocess\.(?:run|call|Popen))\s*\(/, "Command excution"],
+    ["sql", /(?:SELECT|INSERT|UPDATE|DELETE)\b[^ '"]*["']\s*\+|\+\s*['"]\s*(?:FROM|WHERE)\b/i, "SQL concatenation"],
+    ["xss", /\b(?:innerHTML|outerHTML|document\.write|dangerouslySetInnerHTML)\b/, "Potential XSS / DOM sink"],
+    ["path-traversal", /\b(?:readFile|readFileSync|createReadStream|sendFile)\s*\([^)]*(?:req\.|params|query|body)/i, "Potential path traversal"],
+    ["weak-crypto", /\b(?:md5|sha1)\s*\(|Math\.random\s*\(\)/i, "weak hash or non-crypto RNG"],
+    ["auth-bypass", /(?:verify\s*=\s*False|rejectUnauthorized\s*:\s*false|CORS_ORIGIN\s*['"]?\*)/i, "Insecure auth/TLS/CORS config"],
+];
+
+async function collectFiles(dir) {
+    const out =[];
+    const entries = await readdir(dir, {withFileTypes: true});
+    
+}
