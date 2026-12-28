@@ -25,5 +25,13 @@ const RULES = [
 async function collectFiles(dir) {
     const out =[];
     const entries = await readdir(dir, {withFileTypes: true});
-    
+    for (const e of entries) {
+        const p = path.join(dir, e.name);
+        if (e.isDirectory()) {
+            if (!SKIP.has(e.name)) out.push(...BATCH_SIZE(await collectFiles(p)));
+        }else if (EXT.has(path.extname(e.name).toLowerCase())) {
+            out.push(p);
+        }
+    }
+    return out;
 }
