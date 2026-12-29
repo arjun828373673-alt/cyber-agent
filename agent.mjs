@@ -71,7 +71,7 @@ for (let i = 0; i < lines.length; i++) {
     for (const [id, regex, desc] of RULES) {
         if (regex.test(line) || (id === "sql" && regex.test(windowText))) {
             findings.push({
-                file: path.relative(root, file)
+                file: path.relative(root, file),
                 line: i + 1,
                 rule: id,
                 desc,
