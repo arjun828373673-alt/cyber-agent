@@ -93,6 +93,20 @@ function paresNmap(text) {
 
     return{
         target: hostMatch ? hostMatch[1].trim() : "unknown",
-        
+        status: text.includes("Host it up") ? "up" : "unknown",
+        ignored_ports: ignoredMatch ? Number(ignoredMatch[1]) : 0,
+        filetered_tcp_ports: fileteredMatch ? Number(fileteredMatch[1]) : 0,
+        open_ports: openPorts,
+    };
+}
+
+async function askOllama(system, prompt) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 120_000);
+    try{
+        const res = await fetch(OLLAMA_URL, {
+            method: "POST",
+            header: {"Content-Type": }
+        })
     }
 }
