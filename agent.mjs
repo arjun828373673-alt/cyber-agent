@@ -169,5 +169,47 @@ function toMarkdown(result) {
     if (result.mode === "nmap") {
         return `# Nmap Triage Report\n\n- Target: \`${result.target}\`\n- Host: \`${result.facts.target}\`(${result.facts.status})\n\n## Analysis\n\n${result.analysis}\n`;
     }
-    
+    const lines = [
+        `#SAST Report`,
+        `- Target: \`${result.target}\``,
+        `- Files scanned: ${result.fileScanned}`,
+        `- Flagged (capped at ${MAX_FINDINGS}): ${result.totalFlagged}${result.truncated ? "(truncated)" : ""}`,
+        ``,
+        `## LLM Reviews`,
+        ...result.analyses.flatMap((b) => [`### Batch ${b.batch} (${b.count} items)`, b.analyses, ``]),
+    ];
+    return lines.join("\n");
+}
+
+function getArg(flag) {
+    const idx = process.argv.indexOf(flag);
+    return idx !== -1 ? process.argv[idx + 1] : null;
+}
+
+const sastDir = getArg("--sast");
+const nmapFile = getArg("--nmap");
+const outFile = getArg("--out");
+
+if (!sastDir && !nmapFile) {
+    console.log("Usage: node agent.mjs --sast ./repo [--out report.md] | --nmap ./scan.txt [--out report.json]");
+    process.exit(1);
+}
+
+try {
+    const result = sastDir
+    ? await runSast(path.resolve(sastDir))
+    : await runNmap(path.resolve(nmapFile));
+
+    const md = toMarkdown(result);
+    console.log(md);
+
+    if (outFile) {
+        const resolvedOut = path.resolve(outFile);
+        const payload = resolvedOut.endsWith(".json") ? JSON.stringify(result, null, 2) : md;
+        await writeFile(resolvedOut, payload, "utf-8");
+        console.log(`Saved report to ${resolvedOut}`);
+    }
+} catch (err) {
+    console.error("Error:", err.message);
+    process.exit(1);
 }
