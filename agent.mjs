@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { read } from "node:fs";
 import {readdir, readFile, writeFile} from "node:fs/promises";
 import path from "node:path";
 
@@ -135,4 +136,30 @@ async function runSast(targetDir) {
 
     const analyses = [];
     const system = "You are a defensive AppSec reviewer. For each finding, give: severity, likely false-positive check, and concrete remediation. No exploit code.";
+
+    for (let i = 0; i < batches.length; i++) {
+        const formatted = batches[i]
+        .map((f) => `[${f.file}:${f.file}] (${f.rule} - ${f.desc})\n${f.code}`)
+        .join("\n\n");
+        const reply = await askOllama(system, `Batch ${i + 1}/${batches.length}:\n\n${formatted}`);
+        analyses.push({ batch: i + 1, count: batches[i].length, analysis: reply });
+    }
+    return {
+        mode: "sast",
+        target:targetDir,
+        filesScanned: files.length,
+        totalFlagged: rawFindings.length,
+        truncated,
+        findings,
+        analyses,
+    };
+}
+
+async function runNmap(scanPath) {
+    const raw = await readFile(scanPath, "utf-8");
+    const facts = paresNmap(raw);
+    const analysis = await askOllama(
+       "You are a defensive network triage assistant. Use ONLY the JSON facts given. Never invent open ports.",
+    `Facts:\n${JSON.stringify(facts, null, 2)}\n\nReturn: 1) Summary 2) Likely reason 3) Next authorized lab check.` 
+    );
 }
