@@ -166,5 +166,8 @@ async function runNmap(scanPath) {
 }
 
 function toMarkdown(result) {
+    if (result.mode === "nmap") {
+        return `# Nmap Triage Report\n\n- Target: \`${result.target}\`\n- Host: \`${result.facts.target}\`(${result.facts.status})\n\n## Analysis\n\n${result.analysis}\n`;
+    }
     
 }
