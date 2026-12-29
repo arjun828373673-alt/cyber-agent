@@ -162,4 +162,9 @@ async function runNmap(scanPath) {
        "You are a defensive network triage assistant. Use ONLY the JSON facts given. Never invent open ports.",
     `Facts:\n${JSON.stringify(facts, null, 2)}\n\nReturn: 1) Summary 2) Likely reason 3) Next authorized lab check.` 
     );
+    return { mode: "nmap", target: scanPath, facts, analysis};
+}
+
+function toMarkdown(result) {
+    
 }
