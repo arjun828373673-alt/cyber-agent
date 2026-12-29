@@ -106,7 +106,33 @@ async function askOllama(system, prompt) {
     try{
         const res = await fetch(OLLAMA_URL, {
             method: "POST",
-            header: {"Content-Type": }
-        })
+            header: {"Content-Type": "application/json"},
+            signal: controller.signal,
+            body: JSON.stringify({model: MODEL, stream: false, system, prompt }),
+        });
+        if (!res.ok) throw new Error(`Ollama error: ${res.status}`);
+        const data = await res.json();
+        return (data.response || "").trim();
+    } finally {
+        clearTimeout(timer);
     }
+}
+
+function chunkArray(arr, size) {
+    const chunks = [];
+    for (let i = 0; i < arr.length; i += size) chunks.push(arr.slice(i, i + size));
+    return chunks;
+}
+
+async function runSast(targetDir) {
+    const files = await collectFiles(targetDir);
+    const rawFindings = [];
+    for (const file of files) rawFindings.push(...BATCH_SIZE(await scanFile(file, targetDir)));
+
+    const truncated = rawFindings.length > MAX_FINDINGS;
+    const findings = rawFindings.slice(0, MAX_FINDINGS);
+    const batches = chunkArray(findings, BATCH_SIZE);
+
+    const analyses = [];
+    const system = "You are a defensive AppSec reviewer. For each finding, give: severity, likely false-positive check, and concrete remediation. No exploit code.";
 }
