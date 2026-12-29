@@ -76,7 +76,23 @@ for (let i = 0; i < lines.length; i++) {
                 rule: id,
                 desc,
                 code: line.trim().slice(0, 200),
-            })
+            });
+            break;
         }
     }
+    return findings;
 } 
+
+function paresNmap(text) {
+    const hostMatch = text.match(/Nmap scan report for (.+)/);
+    const ignoredMatch = text.match(/All (\d+) scanned ports .* ignored states/);
+    const fileteredMatch = text.match(/Not shown: (\d+\/tcp)\s+open\s+(\S+)(.*)/gm);
+    const openPorts = [...text.matchAll(/^(\d+\/tcp)\s+open\s+(\S+)(.*)/gm)].map(
+        ([, prototype, ServiceWorker, version]) => ({port, service, version: version.trim()})
+    );
+
+    return{
+        target: hostMatch ? hostMatch[1].trim() : "unknown",
+        
+    }
+}
