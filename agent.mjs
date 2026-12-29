@@ -65,25 +65,6 @@ async function scanFile(file, root) {
     return findings;
 }
 
-const lines = content.split("\n");
-for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const windowText = `${line}\n${lines[i + 1] ?? ""}`;
-    for (const [id, regex, desc] of RULES) {
-        if (regex.test(line) || (id === "sql" && regex.test(windowText))) {
-            findings.push({
-                file: path.relative(root, file),
-                line: i + 1,
-                rule: id,
-                desc,
-                code: line.trim().slice(0, 200),
-            });
-            break;
-        }
-    }
-    return findings;
-} 
-
 function paresNmap(text) {
     const hostMatch = text.match(/Nmap scan report for (.+)/);
     const ignoredMatch = text.match(/All (\d+) scanned ports .* ignored states/);
