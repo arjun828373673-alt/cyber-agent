@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 
-import { read } from "node:fs";
 import {readdir, readFile, writeFile} from "node:fs/promises";
 import path from "node:path";
 
-const OLLAMA_URL = "http://localhost:11434/api/generate";
-const MODEL = "llama3";
+const OLLAMA_URL = process.env.OLLAMA_URL || "http://localhost:11434/api/generate";
+const MODEL = process.env.OLLAMA_MODEL || "llama3";
 const EXT = new Set([".js", ".mjs",".cjs", ".ts", "jsx", ".tsx", ".py"]);
 const SKIP = new Set(["node_modules", ".git", ".dist", ".build", ".next"]);
 
-const BATCH_SIZE = 15;
-const MAX_FINDING = 120;
+const MAX_FINDINGS = 40;
+const CONTEXT_BEFORE = 15;
+const CONTEXT_AFTER = 15;
 
 const RULES = [
     ["secret", /(?:api[_-]?key|secret|password|passwd|token)\s*['"][^'"]{6,}['"]/i, "Hardcoded secret"],
