@@ -117,7 +117,26 @@ function chunkArray(arr, size) {
 
 async function verifyFinding(finding) {
     const finderSystem = "you are a defensive Appsec Finder. Trace whether untrusted user input reaches the flaged sink. Reply strictly in JSON: {\"is_vuln\": true/false, \"severity\": \"low|medium|high|critical\", \"trace\": \"short source-to-sink explanation\", \"fix\": \"concrete fix\"}.";
-    
+    const finderAnalysis = await askOllama(
+        finderSystem,
+       `File: ${finding.file} (flagged line ${finding.line}, rule: ${finding.rule}- ${finding.desc})\n\nCode Context:\n${finding.snippet}`
+    );
+    const skepticSystem = 
+     "you are a skeptical AppSec Defender. Try to DISPROVE the finding. Check for sanitization, static value, auth check, or harmless test code. First line MUST be VERDICT: CONFIRMED or VERDICT: FALSE_POSITIVE, followed by a brief reason."
+     const skepticVerdict = await askOllama(
+        skepticSystem,
+        `Finding:\n${finderAnalysis}\n\nCode Context:\n${finding.snippet}`
+    );
+
+    return {
+        file: finding.file,
+        line: finding.line,
+        rule: finding.rule,
+        desc: finding.desc,
+        cinfirmed: /VERDICT:\s*CONFIRMED/i.test(skepticVerdict),
+        finderAnalysis,
+        skepticVerdict,
+    };
 }
 
 async function runSast(targetDir) {
@@ -127,18 +146,12 @@ async function runSast(targetDir) {
 
     const truncated = rawFindings.length > MAX_FINDINGS;
     const findings = rawFindings.slice(0, MAX_FINDINGS);
-    const batches = chunkArray(findings, BATCH_SIZE);
+    const results = [];
 
-    const analyses = [];
-    const system = "You are a defensive AppSec reviewer. For each finding, give: severity, likely false-positive check, and concrete remediation. No exploit code.";
-
-    for (let i = 0; i < batches.length; i++) {
-        const formatted = batches[i]
-        .map((f) => `[${f.file}:${f.file}] (${f.rule} - ${f.desc})\n${f.code}`)
-        .join("\n\n");
-        const reply = await askOllama(system, `Batch ${i + 1}/${batches.length}:\n\n${formatted}`);
-        analyses.push({ batch: i + 1, count: batches[i].length, analysis: reply });
-    }
+   for (let i = 0; i < findings.length; i++) {
+    console.error(`[${i + 1}/${findings.length}] Checking ${findings[1].file}:${findings[1].line}...`);
+    results.push(await verifyFinding(findings[i]));
+   }
     return {
         mode: "sast",
         target:targetDir,
@@ -164,16 +177,8 @@ function toMarkdown(result) {
     if (result.mode === "nmap") {
         return `# Nmap Triage Report\n\n- Target: \`${result.target}\`\n- Host: \`${result.facts.target}\`(${result.facts.status})\n\n## Analysis\n\n${result.analysis}\n`;
     }
-    const lines = [
-        `#SAST Report`,
-        `- Target: \`${result.target}\``,
-        `- Files scanned: ${result.fileScanned}`,
-        `- Flagged (capped at ${MAX_FINDINGS}): ${result.totalFlagged}${result.truncated ? "(truncated)" : ""}`,
-        ``,
-        `## LLM Reviews`,
-        ...result.analyses.flatMap((b) => [`### Batch ${b.batch} (${b.count} items)`, b.analyses, ``]),
-    ];
-    return lines.join("\n");
+    const confirmed = result.results.filter((r) => r.confirmed);
+    const dismissed = result.results.filter((r) => !r.confirmed);
 }
 
 function getArg(flag) {
