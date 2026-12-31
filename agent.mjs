@@ -37,6 +37,15 @@ async function collectFiles(dir) {
     return out;
 }
 
+function getContext(lines, index) {
+    const start = Math.max(0, index - CONTEXT_BEFORE);
+    const end = Math.min(lines.length, index + CONTEXT_AFTER + 1);
+    return lines
+    .slice(start, end)
+    .map((l, idx) => `${start + idx + 1}: ${l}`)
+    .join("\n");
+}
+
 async function scanFile(file, root) {
     const findings = [];
     let content;
