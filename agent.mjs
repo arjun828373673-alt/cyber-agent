@@ -115,6 +115,11 @@ function chunkArray(arr, size) {
     return chunks;
 }
 
+async function verifyFinding(finding) {
+    const finderSystem = "you are a defensive Appsec Finder. Trace whether untrusted user input reaches the flaged sink. Reply strictly in JSON: {\"is_vuln\": true/false, \"severity\": \"low|medium|high|critical\", \"trace\": \"short source-to-sink explanation\", \"fix\": \"concrete fix\"}.";
+    
+}
+
 async function runSast(targetDir) {
     const files = await collectFiles(targetDir);
     const rawFindings = [];
