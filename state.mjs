@@ -69,7 +69,7 @@ export async function recordToolRun(state, logPath) {
     return {state, runId: key};
 }
 
-export function upsertFinding(state, finding) {
+export function upsertFinding(state, finding, verdict = {}) {
     const key = hashKey([
         finding.file || "",
         String(finding.line || ""),
