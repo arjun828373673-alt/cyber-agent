@@ -145,6 +145,14 @@ async function analyzeChunkWholeFile(relFile, chunk) {
        "Reply ONLY with a JSON array: [{\"line\":12,\"rule\":\"ssrf\",\"severity\":\"high\",\"summary\":\"...\",\"trace\":\"...\",\"fix\":\"...\"}]", 
        "If nothing real is found, return []."
     ].join(" ");
+
+    const prompt = [
+        `File: ${relFile}\n\nContent:\n${chunk.text}`,
+        "code:",
+        chunk.text,
+    ].join("\n");
+
+    
 }
 
 async function askOllama(system, prompt) {
