@@ -11,3 +11,16 @@ export function hashKey(parts) {
         .slice(0, 16);
 }
 
+export async function loadState(statePath = "./state.json") {
+    try {
+        const raw = await readFile(statePath, "utf8");
+        const parsed = JSON.parse(raw);
+        return{
+            version: 1,
+            updatedAt: parsed.updatedAt || null,
+            runs: Array.isArray(parsed.runs) ? parsed.runs : [],
+            seenFindings: parsed.seenFindings && typeof parsed.seenFindings === "object" ? parsed.seenFindings : {},
+            targets: parsed.targets && typeof parsed.targets === "object" ? parsed.targets : {},
+        }
+    }
+}
