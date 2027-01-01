@@ -95,6 +95,37 @@ function parseNmap(text) {
     };
 }
 
+function buildFileChunks(content, filePath) {
+    const lines = content.split(/\r?\n/);
+    const numbered = lines.map((l, idx) => `${idx + 1}: ${l}`);
+
+    if (content.length <= MAX_FILE_CHARS_FULL) {
+        return [{
+            chunkIndex: 0,
+            startLine: 1,
+            endLine: lines.length,
+            text: numbered.join("\n"),
+        }]
+    }
+
+    const chunks = [];
+    let start = 0;
+    let idx = 0;
+
+    while (start < lines.length) {
+        const end = Math.min(lines.length, start + CHUNK_LINKS);
+        chunks.push({
+            chunkIndex: idx++,
+            startLine: start + 1,
+            endLine: end,
+            text:lines.slice(start, end).map((l, i) => `${start + i + 1}: ${l}`).join("\n"),
+        });
+        if (end >= lines.length) break;
+        start = end - CHUNK_OVERLAP;
+    }
+    return chunks;
+}
+
 async function askOllama(system, prompt) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 120_000);
