@@ -78,7 +78,7 @@ async function scanFile(file, root) {
 function paresNmap(text) {
     const hostMatch = text.match(/Nmap scan report for (.+)/);
     const ignoredMatch = text.match(/All (\d+) scanned ports .* ignored states/);
-    const fileteredMatch = text.match(/Not shown: (\d+\/tcp)\s+open\s+(\S+)(.*)/gm);
+    const fileteredMatch = text.match(/Not shown: (\d+) filtered tcp ports/i);
     const openPorts = [...text.matchAll(/^(\d+\/tcp)\s+open\s+(\S+)(.*)/gm)].map(
         ([, prototype, ServiceWorker, version]) => ({port, service, version: version.trim()})
     );
