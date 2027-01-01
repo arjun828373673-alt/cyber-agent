@@ -190,13 +190,13 @@ async function verifyFinding(finding) {
     const finderSystem = "you are a defensive Appsec Finder. Trace whether untrusted user input reaches the flagged sink. Reply strictly in JSON: {\"is_vuln\": true/false, \"severity\": \"low|medium|high|critical\", \"trace\": \"short source-to-sink explanation\", \"fix\": \"concrete fix\"}.";
     const finderAnalysis = await askOllama(
         finderSystem,
-        `File: ${finding.file} (flagged line ${finding.line}, rule: ${finding.rule} - ${finding.desc})\n\nCode Context:\n${finding.snippet}`
+        `File: ${finding.file} (flagged line ${finding.line}, rule: ${finding.rule} - ${finding.desc})\n\nCode Context:\n${contextBlock}`
     );
     const skepticSystem =
         "you are a skeptical AppSec Defender. Try to DISPROVE the finding. Check for sanitization, static value, auth check, or harmless test code. First line MUST be VERDICT: CONFIRMED or VERDICT: FALSE_POSITIVE, followed by a brief reason.";
     const skepticVerdict = await askOllama(
         skepticSystem,
-        `Finding:\n${finderAnalysis}\n\nCode Context:\n${finding.snippet}`
+        `Finding:\n${finderAnalysis}\n\nCode Context:\n${contextBlock}`
     );
 
     return {
