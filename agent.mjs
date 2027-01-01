@@ -299,7 +299,7 @@ if (!sastDir && !nmapFile) {
 
 try {
     const result = sastDir
-    ? await runSast(path.resolve(sastDir))
+    ? await runSast(path.resolve(sastDir), {wholeFile: sastFull})
     : await runNmap(path.resolve(nmapFile));
 
     const md = toMarkdown(result);
