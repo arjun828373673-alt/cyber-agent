@@ -5,7 +5,7 @@ import path from "node:path";
 
 const OLLAMA_URL = process.env.OLLAMA_URL || "http://localhost:11434/api/generate";
 const MODEL = process.env.OLLAMA_MODEL || "llama3";
-const EXT = new Set([".js", ".mjs",".cjs", ".ts", "jsx", ".tsx", ".py"]);
+const EXT = new Set([".js", ".mjs",".cjs", ".ts", ".jsx", ".tsx", ".py"]);
 const SKIP = new Set(["node_modules", ".git", ".dist", ".build", ".next"]);
 
 const MAX_FINDINGS = 40;
@@ -29,7 +29,7 @@ async function collectFiles(dir) {
     for (const e of entries) {
         const p = path.join(dir, e.name);
         if (e.isDirectory()) {
-            if (!SKIP.has(e.name)) out.push(...BATCH_SIZE(await collectFiles(p)));
+            if (!SKIP.has(e.name)) out.push(...await collectFiles(p));
         }else if (EXT.has(path.extname(e.name).toLowerCase())) {
             out.push(p);
         }
@@ -57,7 +57,7 @@ async function scanFile(file, root) {
 
     const lines = content.split("\n");
     for (let i = 0; i < lines.length; i++) {
-        const line = lines[1];
+        const line = lines[i];
         const windowText = '${line}\n${lines[i + 1] ?? ""}';
         for (const [id, regex, desc] of RULES) {
             if (regex.test(line) || (id === "sql" && regex.test(windowText))) {
