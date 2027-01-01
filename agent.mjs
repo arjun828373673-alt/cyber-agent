@@ -143,8 +143,8 @@ async function analyzeChunkWholeFile(relFile, chunk) {
        "Look for injection, auth/access flaws, SSRF, path traversal, deserialization, XSS, secrets, weak crypto, and other security issues.",
        "only report issues grounded in the provided numbered lines",
        "Reply ONLY with a JSON array: [{\"line\":12,\"rule\":\"ssrf\",\"severity\":\"high\",\"summary\":\"...\",\"trace\":\"...\",\"fix\":\"...\"}]", 
-       
-    ]
+       "If nothing real is found, return []."
+    ].join(" ");
 }
 
 async function askOllama(system, prompt) {
