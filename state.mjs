@@ -46,11 +46,11 @@ export async function saveState(state, statePath = "./state.json") {
 export async function recordToolRun(state, logPath) {
     const raw = await readFile(logPath, "utf8");
     const log = JSON.parse(raw);
-    const key = hashKey([log.tool, ...log(log.args || []), log.startedAt || ""]);
+    const key = hashKey([log.tool, ...(log.args || []), log.startedAt || ""]);
     
     if (!state.runs.some((r) => r.id === key)) {
         state.runs.push({
-            id,
+            id: key,
             logPath,
             tool: log.tool,
             args: log.args || [],
@@ -66,13 +66,13 @@ export async function recordToolRun(state, logPath) {
         lastTool: log.tool,
         lastExitCode: log.exitCode,
     };
-    return {state, runId: id};
+    return {state, runId: key};
 }
 
 export function upsertFinding(state, finding) {
     const key = hashKey([
         finding.file || "",
-        string(finding.line || ""),
+        String(finding.line || ""),
         finding.rule || "",
         (finding.code || "").trim(),
     ]);
