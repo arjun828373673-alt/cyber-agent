@@ -75,7 +75,7 @@ async function scanFile(file, root) {
     return findings;
 }
 
-function paresNmap(text) {
+function parseNmap(text) {
     const hostMatch = text.match(/Nmap scan report for (.+)/);
     const ignoredMatch = text.match(/All (\d+) scanned ports .* ignored states/);
     const fileteredMatch = text.match(/Not shown: (\d+) filtered tcp ports/i);
@@ -87,7 +87,7 @@ function paresNmap(text) {
         target: hostMatch ? hostMatch[1].trim() : "unknown",
         status: text.includes("Host is up") ? "up" : "unknown",
         ignored_ports: ignoredMatch ? Number(ignoredMatch[1]) : 0,
-        filetered_tcp_ports: fileteredMatch ? Number(fileteredMatch[1]) : 0,
+        filtered_tcp_ports: fileteredMatch ? Number(fileteredMatch[1]) : 0,
         open_ports: openPorts,
     };
 }
@@ -110,11 +110,6 @@ async function askOllama(system, prompt) {
     }
 }
 
-function chunkArray(arr, size) {
-    const chunks = [];
-    for (let i = 0; i < arr.length; i += size) chunks.push(arr.slice(i, i + size));
-    return chunks;
-}
 
 async function verifyFinding(finding) {
     const finderSystem = "you are a defensive Appsec Finder. Trace whether untrusted user input reaches the flagged sink. Reply strictly in JSON: {\"is_vuln\": true/false, \"severity\": \"low|medium|high|critical\", \"trace\": \"short source-to-sink explanation\", \"fix\": \"concrete fix\"}.";
@@ -165,7 +160,7 @@ async function runSast(targetDir) {
 
 async function runNmap(scanPath) {
     const raw = await readFile(scanPath, "utf-8");
-    const facts = paresNmap(raw);
+    const facts = parseNmap(raw);
     const analysis = await askOllama(
         "You are a defensive network triage assistant. Use ONLY the JSON facts given. Never invent open ports.",
         `Facts:\n${JSON.stringify(facts, null, 2)}\n\nReturn: 1) Summary 2) Likely reason 3) Next authorized lab check.`
