@@ -113,7 +113,7 @@ function buildFileChunks(content, filePath) {
     let idx = 0;
 
     while (start < lines.length) {
-        const end = Math.min(lines.length, start + CHUNK_LINKS);
+        const end = Math.min(lines.length, start + CHUNK_LINES);
         chunks.push({
             chunkIndex: idx++,
             startLine: start + 1,
