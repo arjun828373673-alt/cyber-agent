@@ -80,7 +80,7 @@ function paresNmap(text) {
     const ignoredMatch = text.match(/All (\d+) scanned ports .* ignored states/);
     const fileteredMatch = text.match(/Not shown: (\d+) filtered tcp ports/i);
     const openPorts = [...text.matchAll(/^(\d+\/tcp)\s+open\s+(\S+)(.*)/gm)].map(
-        ([, prototype, ServiceWorker, version]) => ({port, service, version: version.trim()})
+        ([, port, service, version]) => ({port, service, version: version.trim()})
     );
 
     return{
@@ -143,7 +143,7 @@ async function verifyFinding(finding) {
 async function runSast(targetDir) {
     const files = await collectFiles(targetDir);
     const rawFindings = [];
-    for (const file of files) rawFindings.push(...BATCH_SIZE(await scanFile(file, targetDir)));
+    for (const file of files) rawFindings.push(...(await scanFile(file, targetDir)));
 
     const truncated = rawFindings.length > MAX_FINDINGS;
     const findings = rawFindings.slice(0, MAX_FINDINGS);
@@ -179,6 +179,18 @@ function toMarkdown(result) {
     }
     const confirmed = result.results.filter((r) => r.confirmed);
     const dismissed = result.results.filter((r) => !r.confirmed);
+
+    return[
+        `# SAST Report`
+        `- Target: \`${result.target}\``
+        `- Confirmed: ${confirmed.length} | Dismissed: ${dismissed.length}`,
+        ``,
+        `## Confirmed`,
+        ...(confirmed.length
+            ? confirmed.map((c) => `- \`${c.file}:${c.line}\` [${c.rule}] $ {c.desc}`
+        : ["None."]),
+        )
+    ]
 }
 
 function getArg(flag) {
