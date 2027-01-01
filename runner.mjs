@@ -16,4 +16,15 @@ const TOOL_ALLOWED = new Map([
 const DEFAULT_TIMEOUT_MS = 60_000;
 const MAX_OUTPUT_CHARS = 200_000;
 
-function getArg(flag) {}
+function getArg(flag) {
+    const idx = process.argv.indexOf(flag);
+    return idx !== -1 ? process.argv[idx + 1] : null;
+}
+
+function validateArgs(toolName, args) {
+    const spec = TOOL_ALLOWED.get(toolName);
+    if (!spec) { throw new Error (`Tool ${toolName} is not allowed.`); }
+    if (args.length > spec.maxArgs) {
+        throw new Error(`Too many arguments for ${toolName}. Maximum allowed is ${spec.maxArgs}.`);
+    }
+}
