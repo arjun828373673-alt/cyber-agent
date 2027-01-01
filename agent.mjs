@@ -152,7 +152,18 @@ async function analyzeChunkWholeFile(relFile, chunk) {
         chunk.text,
     ].join("\n");
 
-    
+    const raw = askOllama(system, prompt);
+    return extractJsonArray(raw)
+    .filter((f) => f && typeof f === "object")
+    .map((f) => ({
+        file: relFile,
+        line: Number(f.line) || chunk.startLine,
+        rule:  String(f.rule || "whole-file-review").slice(0, 40),
+        desc: String(f.summary || "Potential vulnerability").slice(0, 200),
+        trace: String(f.summary || ""),
+        fix: String(f.fix || ""),
+        code: String(f.summary || "").slice(0, 200),
+    }));
 }
 
 async function askOllama(system, prompt) {
