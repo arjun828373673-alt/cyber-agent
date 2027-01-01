@@ -58,10 +58,11 @@ async function scanFile(file, root) {
     const lines = content.split("\n");
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        const windowText = '${line}\n${lines[i + 1] ?? ""}';
+        const windowText = `${line}\n${lines[i + 1] ?? ""}`;
         for (const [id, regex, desc] of RULES) {
             if (regex.test(line) || (id === "sql" && regex.test(windowText))) {
                 findings.push({
+                    snippet: getContext(lines, i),
                     file: path.relative(root, file),
                     line: i + 1,
                     rule: id, desc,
@@ -84,7 +85,7 @@ function paresNmap(text) {
 
     return{
         target: hostMatch ? hostMatch[1].trim() : "unknown",
-        status: text.includes("Host it up") ? "up" : "unknown",
+        status: text.includes("Host is up") ? "up" : "unknown",
         ignored_ports: ignoredMatch ? Number(ignoredMatch[1]) : 0,
         filetered_tcp_ports: fileteredMatch ? Number(fileteredMatch[1]) : 0,
         open_ports: openPorts,
