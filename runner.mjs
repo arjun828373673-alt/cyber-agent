@@ -27,4 +27,20 @@ function validateArgs(toolName, args) {
     if (args.length > spec.maxArgs) {
         throw new Error(`Too many arguments for ${toolName}. Maximum allowed is ${spec.maxArgs}.`);
     }
+    const blocked = /[;|`$<>]/;
+     for (const arg of args) {
+     if (blocked.test(arg)) {
+        throw new Error(`Blocked unsafe argument: ${arg}`);
+     }
+    }
+    return spec.bin;
 }
+
+function capOutput(text = "") {
+    if (text.length <= MAX_OUTPUT_CHARS) return { text, truncated: false };
+    return {
+        text: text.slice(0, MAX_OUTPUT_CHARS) + "\n...[TRUNCATED]...",
+        truncated: true,
+    };
+}
+    
