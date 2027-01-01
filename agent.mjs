@@ -11,6 +11,9 @@ const SKIP = new Set(["node_modules", ".git", ".dist", ".build", ".next"]);
 const MAX_FINDINGS = 40;
 const CONTEXT_BEFORE = 15;
 const CONTEXT_AFTER = 15;
+const MAX_FILE_CHARS_FULL = 14_000;
+const CHUNK_LINKS = 140;
+const CHUNK_OVERLAP = 25;
 
 const RULES = [
     ["secret", /(?:api[_-]?key|secret|password|passwd|token)\s*['"][^'"]{6,}['"]/i, "Hardcoded secret"],
