@@ -105,5 +105,17 @@ const outDir = getArg("--outdir") || "./runs";
 if (!tool) {
     console.log (
         "Usage: node runner.mjs --tool nmap --args \"-sn,127.0.0.1\" [--timeout 60000] [--outdir ./runs]"
-    )
+    );
+    process.exit(1);
+}
+
+try {
+    const {record, logPath} = await runTool({tool, args, timeoutMs, outDir});
+    console.log(`Saved run log to ${logPath}`);
+    console.log(`Exit: ${record.exitCode}, Duration: ${record.durationMs}ms, Timed out: ${record.timedOut}`);
+    if (record.error) console.error(`Error: ${record.error}`);
+    process.exit(record.exitCode === 0 ? 0 : 1);
+} catch (err) {
+    console.error("runner rejected:", err.message);
+    process.exit(1);
 }
