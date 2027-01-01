@@ -87,7 +87,7 @@ function parseNmap(text) {
         target: hostMatch ? hostMatch[1].trim() : "unknown",
         status: text.includes("Host is up") ? "up" : "unknown",
         ignored_ports: ignoredMatch ? Number(ignoredMatch[1]) : 0,
-        filtered_tcp_ports: fileteredMatch ? Number(fileteredMatch[1]) : 0,
+        filtered_tcp_ports: filteredMatch ? Number(filteredMatch[1]) : 0,
         open_ports: openPorts,
     };
 }
