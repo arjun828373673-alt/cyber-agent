@@ -253,9 +253,8 @@ async function runSast(targetDir, {wholeFile = false} = {}) {
         const verified = await verifyFinding(f);
         results.push(verified);
         upsertFinding(state, key, {verified: true, result: verified});
-       }
-       await saveState(statePath, state);
     }
+    await saveState(statePath, state);
     return {
         mode: "sast",
         target: targetDir,
