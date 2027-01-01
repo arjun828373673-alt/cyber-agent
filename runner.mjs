@@ -11,4 +11,9 @@ const TOOL_ALLOWED = new Map([
     ["nmap", {bin: "nmap", maxArgs: 12}],
     ["httpx",{bin: "httpx", maxArgs: 12}],
     ["ffuf", {bin: "ffuf", maxArgs: 12}],
-])
+]);
+
+const DEFAULT_TIMEOUT_MS = 60_000;
+const MAX_OUTPUT_CHARS = 200_000;
+
+function getArg(flag) {}
