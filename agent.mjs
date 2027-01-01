@@ -98,7 +98,7 @@ async function askOllama(system, prompt) {
     try{
         const res = await fetch(OLLAMA_URL, {
             method: "POST",
-            header: {"Content-Type": "application/json"},
+            headers: {"Content-Type": "application/json"},
             signal: controller.signal,
             body: JSON.stringify({model: MODEL, stream: false, system, prompt }),
         });
@@ -134,7 +134,7 @@ async function verifyFinding(finding) {
         line: finding.line,
         rule: finding.rule,
         desc: finding.desc,
-        cinfirmed: /VERDICT:\s*CONFIRMED/i.test(skepticVerdict),
+        confirmed: /VERDICT:\s*CONFIRMED/i.test(skepticVerdict),
         finderAnalysis,
         skepticVerdict,
     };
@@ -150,7 +150,7 @@ async function runSast(targetDir) {
     const results = [];
 
    for (let i = 0; i < findings.length; i++) {
-    console.error(`[${i + 1}/${findings.length}] Checking ${findings[1].file}:${findings[1].line}...`);
+    console.error(`[${i + 1}/${findings.length}] Checking ${findings[i].file}:${findings[i].line}...`);
     results.push(await verifyFinding(findings[i]));
    }
     return {
@@ -159,8 +159,7 @@ async function runSast(targetDir) {
         filesScanned: files.length,
         totalFlagged: rawFindings.length,
         truncated,
-        findings,
-        analyses,
+        results,
     };
 }
 
