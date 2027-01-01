@@ -2,7 +2,7 @@
 
 import {readdir, readFile, writeFile} from "node:fs/promises";
 import path from "node:path";
-import { saveState, upsertFinding } from "./state.mjs";
+import {loadState, saveState, upsertFinding } from "./state.mjs";
 
 const OLLAMA_URL = process.env.OLLAMA_URL || "http://localhost:11434/api/generate";
 const MODEL = process.env.OLLAMA_MODEL || "llama3";
