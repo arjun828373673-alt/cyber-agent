@@ -21,6 +21,14 @@ function getArg(flag) {
     return idx !== -1 ? process.argv[idx + 1] : null;
 }
 
+function parseArgs(raw) {
+    if (!raw) return [];
+    return raw
+        .split(",")
+        .map((arg) => arg.trim())
+        .filter(Boolean);
+}
+
 function validateArgs(toolName, args) {
     const spec = TOOL_ALLOWED.get(toolName);
     if (!spec) { throw new Error (`Tool ${toolName} is not allowed.`); }
