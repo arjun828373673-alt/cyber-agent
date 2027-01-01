@@ -209,7 +209,7 @@ async function verifyFinding(finding) {
     };
 }
 
-async function runSast(targetDir) {
+async function runSast(targetDir, {wholeFile = false} = {}) {
     const files = await collectFiles(targetDir);
     const rawFindings = [];
     for (const file of files) {
@@ -290,6 +290,7 @@ function getArg(flag) {
 const sastDir = getArg("--sast");
 const nmapFile = getArg("--nmap");
 const outFile = getArg("--out");
+const sastFull = process.argv.includes("--sast-full");
 
 if (!sastDir && !nmapFile) {
     console.log("Usage: node agent.mjs --sast ./repo [--out report.md] | --nmap ./scan.txt [--out report.json]");
