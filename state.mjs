@@ -21,6 +21,14 @@ export async function loadState(statePath = "./state.json") {
             runs: Array.isArray(parsed.runs) ? parsed.runs : [],
             seenFindings: parsed.seenFindings && typeof parsed.seenFindings === "object" ? parsed.seenFindings : {},
             targets: parsed.targets && typeof parsed.targets === "object" ? parsed.targets : {},
-        }
+        };
+    } catch {
+        return {
+            version: 1,
+            updatedAt: null,
+            runs: [],
+            seenFindings: {},
+            targets: {},
+        };
     }
 }
