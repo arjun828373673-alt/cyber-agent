@@ -117,14 +117,14 @@ function chunkArray(arr, size) {
 }
 
 async function verifyFinding(finding) {
-    const finderSystem = "you are a defensive Appsec Finder. Trace whether untrusted user input reaches the flaged sink. Reply strictly in JSON: {\"is_vuln\": true/false, \"severity\": \"low|medium|high|critical\", \"trace\": \"short source-to-sink explanation\", \"fix\": \"concrete fix\"}.";
+    const finderSystem = "you are a defensive Appsec Finder. Trace whether untrusted user input reaches the flagged sink. Reply strictly in JSON: {\"is_vuln\": true/false, \"severity\": \"low|medium|high|critical\", \"trace\": \"short source-to-sink explanation\", \"fix\": \"concrete fix\"}.";
     const finderAnalysis = await askOllama(
         finderSystem,
-       `File: ${finding.file} (flagged line ${finding.line}, rule: ${finding.rule}- ${finding.desc})\n\nCode Context:\n${finding.snippet}`
+        `File: ${finding.file} (flagged line ${finding.line}, rule: ${finding.rule} - ${finding.desc})\n\nCode Context:\n${finding.snippet}`
     );
-    const skepticSystem = 
-     "you are a skeptical AppSec Defender. Try to DISPROVE the finding. Check for sanitization, static value, auth check, or harmless test code. First line MUST be VERDICT: CONFIRMED or VERDICT: FALSE_POSITIVE, followed by a brief reason."
-     const skepticVerdict = await askOllama(
+    const skepticSystem =
+        "you are a skeptical AppSec Defender. Try to DISPROVE the finding. Check for sanitization, static value, auth check, or harmless test code. First line MUST be VERDICT: CONFIRMED or VERDICT: FALSE_POSITIVE, followed by a brief reason.";
+    const skepticVerdict = await askOllama(
         skepticSystem,
         `Finding:\n${finderAnalysis}\n\nCode Context:\n${finding.snippet}`
     );
@@ -149,13 +149,13 @@ async function runSast(targetDir) {
     const findings = rawFindings.slice(0, MAX_FINDINGS);
     const results = [];
 
-   for (let i = 0; i < findings.length; i++) {
-    console.error(`[${i + 1}/${findings.length}] Checking ${findings[i].file}:${findings[i].line}...`);
-    results.push(await verifyFinding(findings[i]));
-   }
+    for (let i = 0; i < findings.length; i++) {
+        console.error(`[${i + 1}/${findings.length}] Checking ${findings[i].file}:${findings[i].line}...`);
+        results.push(await verifyFinding(findings[i]));
+    }
     return {
         mode: "sast",
-        target:targetDir,
+        target: targetDir,
         filesScanned: files.length,
         totalFlagged: rawFindings.length,
         truncated,
@@ -167,30 +167,35 @@ async function runNmap(scanPath) {
     const raw = await readFile(scanPath, "utf-8");
     const facts = paresNmap(raw);
     const analysis = await askOllama(
-       "You are a defensive network triage assistant. Use ONLY the JSON facts given. Never invent open ports.",
-    `Facts:\n${JSON.stringify(facts, null, 2)}\n\nReturn: 1) Summary 2) Likely reason 3) Next authorized lab check.` 
+        "You are a defensive network triage assistant. Use ONLY the JSON facts given. Never invent open ports.",
+        `Facts:\n${JSON.stringify(facts, null, 2)}\n\nReturn: 1) Summary 2) Likely reason 3) Next authorized lab check.`
     );
-    return { mode: "nmap", target: scanPath, facts, analysis};
+    return { mode: "nmap", target: scanPath, facts, analysis };
 }
 
 function toMarkdown(result) {
     if (result.mode === "nmap") {
-        return `# Nmap Triage Report\n\n- Target: \`${result.target}\`\n- Host: \`${result.facts.target}\`(${result.facts.status})\n\n## Analysis\n\n${result.analysis}\n`;
+        return `# Nmap Triage Report\n\n- Target: \`${result.target}\`\n- Host: \`${result.facts.target}\` (${result.facts.status})\n\n## Analysis\n\n${result.analysis}\n`;
     }
+
     const confirmed = result.results.filter((r) => r.confirmed);
     const dismissed = result.results.filter((r) => !r.confirmed);
 
-    return[
-        `# SAST Report`
-        `- Target: \`${result.target}\``
+    return [
+        "# SAST Report",
+        `- Target: \`${result.target}\``,
         `- Confirmed: ${confirmed.length} | Dismissed: ${dismissed.length}`,
-        ``,
-        `## Confirmed`,
+        "",
+        "## Confirmed",
         ...(confirmed.length
-            ? confirmed.map((c) => `- \`${c.file}:${c.line}\` [${c.rule}] $ {c.desc}`
-        : ["None."]),
-        )
-    ]
+            ? confirmed.map((c) => `- \`${c.file}:${c.line}\` [${c.rule}] ${c.desc}`)
+            : ["None."]),
+        "",
+        "## Dismissed",
+        ...(dismissed.length
+            ? dismissed.map((d) => `- \`${d.file}:${d.line}\` [${d.rule}] ${d.desc}`)
+            : ["None."]),
+    ].join("\n");
 }
 
 function getArg(flag) {
