@@ -147,7 +147,7 @@ async function analyzeChunkWholeFile(relFile, chunk) {
     ].join(" ");
 
     const prompt = [
-        `File: ${relFile} (line ${chunk.startLink}-${chunk.endLine})`,
+        `File: ${relFile} (line ${chunk.startLine}-${chunk.endLine})`,
         "code:",
         chunk.text,
     ].join("\n");
@@ -160,7 +160,7 @@ async function analyzeChunkWholeFile(relFile, chunk) {
         line: Number(f.line) || chunk.startLine,
         rule:  String(f.rule || "whole-file-review").slice(0, 40),
         desc: String(f.summary || "Potential vulnerability").slice(0, 200),
-        trace: String(f.summary || ""),
+        trace: String(f.trace || f.summary || ""),
         fix: String(f.fix || ""),
         code: String(f.summary || "").slice(0, 200),
     }));
