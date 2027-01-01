@@ -56,7 +56,7 @@ async function runTool({tool, args, timeoutMs = DEFAULT_TIMEOUT_MS, outDir = "./
     let errorMessage = null;
 
     try {
-        const res = await exceFileAsync(bin, args, {
+        const res = await execFileAsync(bin, args, {
             timeout: timeoutMs,
             maxBuffer: 10 * 1024 * 1024, 
             windowsHide: true,
@@ -70,4 +70,29 @@ async function runTool({tool, args, timeoutMs = DEFAULT_TIMEOUT_MS, outDir = "./
         timedOut = Boolean(err.killed && err.signal === "SIGTERM");
         errorMessage = err.message;
     }
+
+    const durationMs = Date.now() - t0;
+    const cappedStdout = capOutput(stdout);
+    const cappedStderr = capOutput(stderr);
+
+    const record = {
+        tool,
+        args,
+        startedAt,
+        durationMs,
+        exitCode,
+        timedOut,
+        bin,
+        error: errorMessage,
+        stdout: cappedStdout.text,
+        stdoutTruncated: cappedStdout.truncated,
+        stderr: cappedStderr.text,
+        stderrTruncated: cappedStderr.truncated,
+    };
+
+    await mkdir(outDir, {recursive: true});
+    const stamp = startedAt.replace(/[:.]/g, "-");
+    const LogPath = path.join(outDir, `${tool}-${stamp}.json`);
+    await writeFile(LogPath, JSON.stringify(record, null, 2), "utf8");
+    return {record, logPath: LogPath};
 } 
