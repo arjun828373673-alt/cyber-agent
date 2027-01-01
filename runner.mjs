@@ -101,3 +101,9 @@ const tool = getArg("--tool");
 const args = pareseArgs(getArg("--args"));
 const timeoutMs = Number(getArg("--timeout")) || DEFAULT_TIMEOUT_MS;
 const outDir = getArg("--outdir") || "./runs";
+
+if (!tool) {
+    console.log (
+        "Usage: node runner.mjs --tool nmap --args \"-sn,127.0.0.1\" [--timeout 60000] [--outdir ./runs]"
+    )
+}
