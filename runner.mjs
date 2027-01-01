@@ -98,7 +98,7 @@ async function runTool({tool, args, timeoutMs = DEFAULT_TIMEOUT_MS, outDir = "./
 } 
 
 const tool = getArg("--tool");
-const args = pareseArgs(getArg("--args"));
+const args = parseArgs(getArg("--args"));
 const timeoutMs = Number(getArg("--timeout")) || DEFAULT_TIMEOUT_MS;
 const outDir = getArg("--outdir") || "./runs";
 
