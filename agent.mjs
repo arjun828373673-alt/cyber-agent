@@ -121,7 +121,7 @@ function buildFileChunks(content, filePath) {
             text:lines.slice(start, end).map((l, i) => `${start + i + 1}: ${l}`).join("\n"),
         });
         if (end >= lines.length) break;
-        start = end - CHUNK_OVERLAP;
+        start = Math.max(start + 1, end - CHUNK_OVERLAP);
     }
     return chunks;
 }
