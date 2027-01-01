@@ -2,6 +2,7 @@
 
 import {readdir, readFile, writeFile} from "node:fs/promises";
 import path from "node:path";
+import { saveState, upsertFinding } from "./state.mjs";
 
 const OLLAMA_URL = process.env.OLLAMA_URL || "http://localhost:11434/api/generate";
 const MODEL = process.env.OLLAMA_MODEL || "llama3";
@@ -137,6 +138,10 @@ function extractJsonArray(rawText) {
     }
 }
 
+function findingKey(f) {
+    return `${f.file}:${f.line}:${f.rule}`;
+}
+
 async function analyzeChunkWholeFile(relFile, chunk) {
     const system = [
        "You are a defensive AppSec reviewer analyzing an ENTIRE source file/chunk, not just regex hits.",
@@ -233,10 +238,24 @@ async function runSast(targetDir, {wholeFile = false} = {}) {
     const truncated = rawFindings.length > MAX_FINDINGS;
     const findings = rawFindings.slice(0, MAX_FINDINGS);
     const results = [];
+    const statePath = path.join(targetDir, ".agent-state.json");
+    const state = await loadState(statePath);
 
     for (let i = 0; i < findings.length; i++) {
-        console.error(`[${i + 1}/${findings.length}] Checking ${findings[i].file}:${findings[i].line}...`);
-        results.push(await verifyFinding(findings[i]));
+       const f = findings[i];
+       const key = findingKey(f);
+
+       if(state?.findings?.[key]?.verified) {
+        results.push(state.finding[key]?.verified) {
+            results.push(state.findings[key].result);
+            continue;
+        }
+        console.error(`[${i + 1}/${findings.length}] checking ${f.file}:${f.line}...`);
+        const verified = await verifyFinding(f);
+        results.push(verified);
+        upsertFinding(state, key, {verified: true, result: verified});
+       }
+       await saveState(statePath, state);
     }
     return {
         mode: "sast",
