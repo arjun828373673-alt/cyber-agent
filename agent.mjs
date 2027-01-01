@@ -212,7 +212,22 @@ async function verifyFinding(finding) {
 async function runSast(targetDir) {
     const files = await collectFiles(targetDir);
     const rawFindings = [];
-    for (const file of files) rawFindings.push(...(await scanFile(file, targetDir)));
+    for (const file of files) {
+        if (wholeFile) {
+            let content;
+            try{
+                content = await readFile(file, "utf8");
+            } catch {
+                continue;
+            }
+            const relFile = path.relative(targetDir, file);
+            for (const chunk of buildFileChunks(content, file)) {
+                rawFindings.push(...(await analyzeChunkWholeFile(relFile, chunk)));
+            }
+        } else {
+            rawFindings.push(...(await scanFile(file, targetDir)));
+        }
+    }
 
     const truncated = rawFindings.length > MAX_FINDINGS;
     const findings = rawFindings.slice(0, MAX_FINDINGS);
