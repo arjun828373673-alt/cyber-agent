@@ -83,7 +83,7 @@ export function upsertFinding(state, finding) {
         file: finding.file,
         line: finding.line,
         rule: finding.rule,
-        confirmed: Boolean(verdict.consirmed),
+        confirmed: Boolean(verdict.confirmed),
         checks: (prev?.checks || 0) + 1,
         lastCheckedAt: new Date().toISOString(),
     };
