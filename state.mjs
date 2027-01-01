@@ -59,4 +59,34 @@ export async function recordToolRun(state, logPath) {
             startedAt: log.startedAt,
         });
     }
+
+    const targetKey = (log.args || []).find((a) => !a.startsWith("-")) || "unknown";
+    state.targets[targetKey] = {
+        lastSeen: log.startedAt || new Date().toISOString(),
+        lastTool: log.tool,
+        lastExitCode: log.exitCode,
+    };
+    return {state, runId: id};
+}
+
+export function upsertFinding(state, finding) {
+    const key = hashKey([
+        finding.file || "",
+        string(finding.line || ""),
+        finding.rule || "",
+        (finding.code || "").trim(),
+    ]);
+
+    const prev = state.seenFindings[key];
+    state.seenFindings[key] = {
+        key, 
+        file: finding.file,
+        line: finding.line,
+        rule: finding.rule,
+        confirmed: Boolean(verdict.consirmed),
+        checks: (prev?.checks || 0) + 1,
+        lastCheckedAt: new Date().toISOString(),
+    };
+
+    return { key, isDuplicate: Boolean(prev) };
 }
