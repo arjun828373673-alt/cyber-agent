@@ -42,3 +42,21 @@ export async function saveState(state, statePath = "./state.json") {
     await writeFile(statePath, JSON.stringify(next, null, 2), "utf8");
     return next;
 }
+
+export async function recordToolRun(state, logPath) {
+    const raw = await readFile(logPath, "utf8");
+    const log = JSON.parse(raw);
+    const key = hashKey([log.tool, ...log(log.args || []), log.startedAt || ""]);
+    
+    if (!state.runs.some((r) => r.id === key)) {
+        state.runs.push({
+            id,
+            logPath,
+            tool: log.tool,
+            args: log.args || [],
+            exitCode: log.exitCode,
+            timedOut: Boolean(log.timedOut),
+            startedAt: log.startedAt,
+        });
+    }
+}
