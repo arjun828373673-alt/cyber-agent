@@ -246,7 +246,6 @@ async function runSast(targetDir, {wholeFile = false} = {}) {
        const key = findingKey(f);
 
        if(state?.findings?.[key]?.verified) {
-        results.push(state.finding[key]?.verified) {
             results.push(state.findings[key].result);
             continue;
         }
