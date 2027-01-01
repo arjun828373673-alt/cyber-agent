@@ -32,3 +32,13 @@ export async function loadState(statePath = "./state.json") {
         };
     }
 }
+
+export async function saveState(state, statePath = "./state.json") {
+    const next = {
+        ...state,
+        updatedAt: new Date().toISOString(),
+    };
+    await mkdir(path.dirname(path.resolve(statePath)), {recursive: true});
+    await writeFile(statePath, JSON.stringify(next, null, 2), "utf8");
+    return next;
+}
