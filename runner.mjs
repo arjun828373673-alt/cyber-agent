@@ -44,3 +44,30 @@ function capOutput(text = "") {
     };
 }
     
+async function runTool({tool, args, timeoutMs = DEFAULT_TIMEOUT_MS, outDir = "./runs"}) {
+    const bin = validateArgs(tool, args);
+    const startedAt = new Date().toISOString();
+    const t0 = Date.now();
+
+    let stdout = "";
+    let stderr = "";
+    let exitCode = 0;
+    let timedOut = false;
+    let errorMessage = null;
+
+    try {
+        const res = await exceFileAsync(bin, args, {
+            timeout: timeoutMs,
+            maxBuffer: 10 * 1024 * 1024, 
+            windowsHide: true,
+        });
+        stdout = res.stdout ?? "";
+        stderr = res.stderr ?? "";
+    } catch (err) {
+        exitCode = typeof err.code === "number" ? err.code : 1;
+        stdout = err.stdout ?? "";
+        stderr = err.stderr ?? "";
+        timedOut = Boolean(err.killed && err.signal === "SIGTERM");
+        errorMessage = err.message;
+    }
+} 
