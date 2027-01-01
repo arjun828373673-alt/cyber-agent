@@ -186,6 +186,7 @@ async function askOllama(system, prompt) {
 
 
 async function verifyFinding(finding) {
+    const contextBlock = finding.snippet || finding.trace || finding.code || finding.desc || "";
     const finderSystem = "you are a defensive Appsec Finder. Trace whether untrusted user input reaches the flagged sink. Reply strictly in JSON: {\"is_vuln\": true/false, \"severity\": \"low|medium|high|critical\", \"trace\": \"short source-to-sink explanation\", \"fix\": \"concrete fix\"}.";
     const finderAnalysis = await askOllama(
         finderSystem,
