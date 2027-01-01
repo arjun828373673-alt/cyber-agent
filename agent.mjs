@@ -147,12 +147,12 @@ async function analyzeChunkWholeFile(relFile, chunk) {
     ].join(" ");
 
     const prompt = [
-        `File: ${relFile}\n\nContent:\n${chunk.text}`,
+        `File: ${relFile} (line ${chunk.startLink}-${chunk.endLine})`,
         "code:",
         chunk.text,
     ].join("\n");
 
-    const raw = askOllama(system, prompt);
+    const raw = await askOllama(system, prompt);
     return extractJsonArray(raw)
     .filter((f) => f && typeof f === "object")
     .map((f) => ({
