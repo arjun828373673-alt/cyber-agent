@@ -126,6 +126,27 @@ function buildFileChunks(content, filePath) {
     return chunks;
 }
 
+function extractJsonArray(rawText) {
+    const match = rawText.match(/\[[\s\S]*\]/);
+    if (!match) return [];
+    try {
+        const parsed = JSON.parse(match[0]);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+async function analyzeChunkWholeFile(relFile, chunk) {
+    const system = [
+       "You are a defensive AppSec reviewer analyzing an ENTIRE source file/chunk, not just regex hits.",
+       "Look for injection, auth/access flaws, SSRF, path traversal, deserialization, XSS, secrets, weak crypto, and other security issues.",
+       "only report issues grounded in the provided numbered lines",
+       "Reply ONLY with a JSON array: [{\"line\":12,\"rule\":\"ssrf\",\"severity\":\"high\",\"summary\":\"...\",\"trace\":\"...\",\"fix\":\"...\"}]", 
+       
+    ]
+}
+
 async function askOllama(system, prompt) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 120_000);
