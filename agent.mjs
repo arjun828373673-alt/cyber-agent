@@ -58,7 +58,7 @@ async function scanFile(file, root) {
     const lines = content.split("\n");
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        const windowText = '${line}\n${lines[i + 1] ?? ""}';
+        const windowText = '`${line}\n${lines[i + 1] ?? ""}';
         for (const [id, regex, desc] of RULES) {
             if (regex.test(line) || (id === "sql" && regex.test(windowText))) {
                 findings.push({
