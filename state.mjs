@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { loadState, saveState, upsertFinding} from "./state.mjs";
 
 export function hashKey(parts) {
     return createHash("sha256")
